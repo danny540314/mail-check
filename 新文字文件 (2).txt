@@ -1,0 +1,606 @@
+<!-- ... existing code ... -->
+          <button onclick="window.app.enterDemoMode()" class="w-full py-3 px-4 rounded-2xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2">
+            <span>🎧</span>
+            <span data-i18n="demoModeBtn">ローカル試用モード (Demo Mode) で今すぐ体験</span>
+          </button>
+        </div>
+
+        <!-- Collapsed Advanced Firebase Config Box (Pre-configured by default) -->
+        <div id="firebase-config-card" class="pt-3 border-t border-slate-100 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span id="fb-config-status-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+              <span class="text-xs font-bold text-slate-600" data-i18n="fbConfigHeading">Firebase 接続設定 (設定済み)</span>
+            </div>
+            <button type="button" onclick="window.app.toggleConfigEditor()" class="text-xs font-bold text-indigo-600 hover:underline" data-i18n="fbConfigToggle">
+              詳細設定 / 編集
+            </button>
+          </div>
+
+          <div id="firebase-config-editor" class="hidden space-y-2.5 pt-1">
+            <p id="fb-config-hint" class="text-[11px] text-slate-500 leading-relaxed" data-i18n="fbConfigReadyHint">
+              ✅ Firebase 設定 (mail-f9347) が組み込まれています。そのまま上のボタンからGoogleログインできます。
+            </p>
+            <textarea id="firebase-config-input" rows="5" class="w-full p-3 rounded-xl bg-slate-50 border border-slate-200 font-mono text-xs text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20" placeholder='const firebaseConfig = { ... };'></textarea>
+            <div class="flex items-center justify-between gap-2">
+              <button type="button" onclick="window.app.clearSavedFirebaseConfig()" class="px-3 py-1.5 rounded-xl text-xs font-bold text-rose-600 hover:bg-rose-50" data-i18n="clearConfigBtn">
+                デフォルト設定に戻す
+              </button>
+              <button type="button" onclick="window.app.saveFirebaseConfigFromInput()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition" data-i18n="saveConfigBtn">
+                カスタム設定を適用
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="text-center text-[11px] text-slate-400">
+      Radio Mail Tracker • Firebase Auth + Gmail API + Firestore
+    </div>
+  </div>
+<!-- ... existing code ... -->
+          <div class="flex items-center gap-1.5 shrink-0 overflow-x-auto no-scrollbar">
+            <button onclick="window.app.setStatusFilter('all')" data-status="all" class="mail-status-pill px-3 py-2 rounded-xl text-xs font-extrabold bg-slate-900 text-white transition whitespace-nowrap" data-i18n="filterAll">すべて</button>
+            <button onclick="window.app.setStatusFilter('adopted')" data-status="adopted" class="mail-status-pill px-3 py-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-600 hover:bg-slate-200 transition whitespace-nowrap" data-i18n="filterAdopted">採用のみ</button>
+            <button onclick="window.app.setStatusFilter('pending')" data-status="pending" class="mail-status-pill px-3 py-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-600 hover:bg-slate-200 transition whitespace-nowrap" data-i18n="filterPending">結果待ち</button>
+            <button onclick="window.app.setStatusFilter('unadopted')" data-status="unadopted" class="mail-status-pill px-3 py-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-600 hover:bg-slate-200 transition whitespace-nowrap" data-i18n="filterUnadopted">未採用</button>
+          </div>
+        </div>
+
+        <!-- Mails Cards List -->
+        <div id="mails-list-container" class="space-y-3"></div>
+      </section>
+<!-- ... existing code ... -->
+      <!-- ==================== TAB 3: 番組・メール設定 (PROGRAMS & EMAIL MATCHING) ==================== -->
+      <section id="view-programs" class="hidden space-y-5">
+        <div class="bg-indigo-50/80 border border-indigo-200 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <h2 class="text-sm sm:text-base font-extrabold text-indigo-950" data-i18n="progSectionTitle">番組管理・統計＆投稿先メール設定</h2>
+            <p class="text-xs text-indigo-800/80 leading-relaxed" data-i18n="progSectionDesc">
+              ここに番組の「投稿先メールアドレス」を登録しておくと、「Gmail同期」ボタンを押したときに該当アドレス宛ての送信済みメールを自動取得して番組ごとに振り分けます。
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button onclick="window.app.exportBackupJson()" class="px-3.5 py-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-extrabold transition flex items-center gap-1.5">
+              <span>⬇️</span>
+              <span data-i18n="exportBtn">JSON書き出し</span>
+            </button>
+            <label class="px-3.5 py-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-extrabold transition flex items-center gap-1.5 cursor-pointer">
+              <span>⬆️</span>
+              <span data-i18n="importBtn">JSON読み込み</span>
+              <input type="file" accept=".json" onchange="window.app.importBackupJson(event)" class="hidden" />
+            </label>
+            <button onclick="window.app.openProgramModal()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-extrabold shadow-xs transition flex items-center justify-center gap-1.5">
+              <span>+</span>
+              <span data-i18n="addProgramBtn">番組を追加</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="programs-list-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </section>
+<!-- ... existing code ... -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="fieldRadioName">デフォルトのラジオネーム</label>
+            <input type="text" id="prog-rn" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20" placeholder="例: 台南の夜更かしリスナー" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="fieldCorners">コーナー名 (カンマ区切り・任意)</label>
+            <input type="text" id="prog-corners" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20" placeholder="例: ふつおた, 深夜の悩み相談" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="fieldAccentColor">ラベルカラー</label>
+          <div id="prog-color-picker" class="flex items-center gap-2 pt-1"></div>
+        </div>
+
+        <div class="pt-2 flex items-center justify-between">
+<!-- ... existing code ... -->
+    // =========================================================================
+    // 1. FIREBASE CONFIGURATION (Pre-configured with user's Firebase Web Config)
+    // =========================================================================
+    const DEFAULT_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyBYrUrgh4hoPXSoGJg1HJ5ZzjcXUKqm7Ag",
+      authDomain: "mail-f9347.firebaseapp.com",
+      projectId: "mail-f9347",
+      storageBucket: "mail-f9347.firebasestorage.app",
+      messagingSenderId: "1081199040186",
+      appId: "1:1081199040186:web:cbc87d2efb94e4ea651483",
+      measurementId: "G-P53XBYST1G"
+    };
+
+    const LS_FB_CONFIG_KEY = "radio_tracker_fb_config_v1";
+    const LS_LANG_KEY = "radio_tracker_lang_v1";
+    const SS_GMAIL_TOKEN_KEY = "radio_tracker_gmail_token";
+    const SS_GMAIL_TOKEN_EXP_KEY = "radio_tracker_gmail_token_exp";
+
+    function getActiveFirebaseConfig() {
+      try {
+        const saved = localStorage.getItem(LS_FB_CONFIG_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && parsed.apiKey) return parsed;
+        }
+      } catch (e) {
+        console.warn("Invalid saved Firebase config:", e);
+      }
+      if (DEFAULT_FIREBASE_CONFIG.apiKey && DEFAULT_FIREBASE_CONFIG.apiKey.trim() !== "") {
+        return DEFAULT_FIREBASE_CONFIG;
+      }
+      return null;
+    }
+
+    // =========================================================================
+    // 2. BILINGUAL DICTIONARY (日本語 / 繁體中文)
+    // =========================================================================
+    const I18N = {
+      ja: {
+        appTitle: "ラジオメール・おたより管理帳",
+        langToggleLabel: "繁體中文",
+        authBadge: "Gmail 送信履歴自動同期 ＋ 採用チェック管理",
+        authSubtitle: "Googleアカウントでログインすると、登録した番組宛てのGmail送信履歴を自動取得。放送で読まれたらワンクリックで採用チェック＆放送回を記録できます。",
+        googleSignInBtn: "Googleアカウントでログイン (Gmail連携)",
+        demoModeBtn: "ローカル試用モード (Demo Mode) で今すぐ体験",
+        fbConfigHeading: "Firebase 接続設定 (設定済み)",
+        fbConfigToggle: "詳細設定 / 編集",
+        fbConfigHint: "※ Firebase の設定が未入力です。ご自身の firebaseConfig を貼り付けてください。",
+        fbConfigReadyHint: "✅ Firebase 設定 (mail-f9347) が組み込まれています。そのまま上のボタンからGoogleログインできます。",
+        clearConfigBtn: "デフォルト設定に戻す",
+        saveConfigBtn: "カスタム設定を適用",
+        syncGmailBtn: "Gmail同期",
+        reauthGmailBtn: "Gmail再認証",
+        manualAddBtn: "手動追加",
+        tabMails: "投稿一覧",
+        tabArchive: "採用アーカイブ",
+        tabPrograms: "番組管理・統計",
+        demoBannerText: "ローカル試用モードで動作中です。「Gmail同期」を押すとサンプル受信シミュレーションを体験できます。",
+        backToLoginBtn: "ログイン画面へ戻る",
+        kpiSent: "総送信数",
+        kpiAdopted: "採用数",
+        kpiRate: "採用率",
+        kpiPrograms: "登録番組数",
+        searchPlaceholder: "件名・本文・採用回で検索...",
+        filterAll: "すべて",
+        filterAdopted: "採用のみ",
+        filterPending: "結果待ち",
+        filterUnadopted: "未採用",
+        allProgramsPill: "すべての番組",
+        archiveTitle: "番組・採用回別の採用アーカイブ",
+        archiveSubtitle: "どの番組のいつの放送回でどのメールが読まれたかを一覧で確認できます。",
+        progSectionTitle: "番組管理・統計＆投稿先メール設定",
+        progSectionDesc: "ここに番組の「投稿先メールアドレス」を登録しておくと、「Gmail同期」ボタンを押したときに該当アドレス宛ての送信済みメールを自動取得して番組ごとに振り分けます。",
+        addProgramBtn: "番組を追加",
+        exportBtn: "JSON書き出し",
+        importBtn: "JSON読み込み",
+        adoptionModalTitle: "採用チェック・放送回の記録",
+        fieldEpisode: "採用回・放送回 *",
+        episodePlaceholder: "例: 第42回 / 2026年12月5日放送回",
+        fieldAdoptedDate: "採用日（放送日）",
+        fieldMemo: "メモ・タイムスタンプ（任意）",
+        memoPlaceholder: "例: 18:30頃、オープニング明け1通目に採用！",
+        cancel: "キャンセル",
+        confirmAdoptBtn: "採用済みにする ✓",
+        manualModalAddTitle: "投稿を手動追加（フォーム投稿など）",
+        manualModalEditTitle: "投稿内容を編集",
+        fieldProgramName: "番組名 *",
+        fieldSentDateTime: "送信日時 *",
+        fieldRadioName: "ラジオネーム",
+        fieldCorners: "コーナー名 (カンマ区切り・任意)",
+        fieldSubject: "件名・コーナー *",
+        fieldBody: "メール本文 *",
+        manualAdoptedCheckbox: "このメールは採用済み",
+        saveBtn: "保存する",
+        progModalAddTitle: "番組・投稿先メールアドレスを登録",
+        progModalEditTitle: "番組設定を編集",
+        fieldSubmissionEmail: "投稿先メールアドレス * (Gmail自動判定用・カンマ区切りで複数可)",
+        fieldSubmissionEmailHint: "※ Gmail の送信済みメールの宛先(To)がこのアドレスと一致すると自動的にこの番組へ振り分けられます。",
+        fieldAccentColor: "ラベルカラー",
+        deleteBtn: "削除する",
+        confirmProceed: "実行する",
+        adoptedBadge: "採用済み ✓",
+        unadoptedBadge: "結果待ち / チェック",
+        episodePrefix: "採用回",
+        adoptedDatePrefix: "採用日",
+        sentAtPrefix: "送信日時",
+        sourceGmail: "Gmail自動取得",
+        sourceManual: "手動登録",
+        copyBtn: "本文コピー",
+        editBtn: "編集",
+        emptyMailsTitle: "表示するメールがありません",
+        emptyMailsSub: "「番組管理・統計」で投稿先アドレスを登録して「Gmail同期」を押すか、「手動追加」から記録してください。",
+        emptyArchiveTitle: "まだ採用済みのメールがありません",
+        emptyArchiveSub: "「投稿一覧」で採用されたメールの「採用チェック」を入れると、番組・放送回別に自動で整理されます。",
+        emptyProgramsTitle: "番組がまだ登録されていません",
+        emptyProgramsSub: "右上の「番組を追加」から、よく投稿するラジオ番組とメールアドレスを登録しましょう。",
+        statSent: "送信数",
+        statAdopted: "採用数",
+        statRate: "採用率",
+        toastSaved: "保存しました！",
+        toastAdopted: "採用チェックを登録しました！おめでとうございます🎉",
+        toastUnadopted: "結果待ちに戻しました",
+        toastCopied: "メール本文をコピーしました",
+        toastDeleted: "削除しました",
+        toastNoProgramsForSync: "先に「番組管理・統計」で投稿先メールアドレスを登録してください",
+        toastSyncDone: "同期完了：新規 {added} 件を取得しました（重複スキップ {skipped} 件）",
+        toastTokenExpired: "Gmailの認証期限が切れたため、再認証ウィンドウを開きます...",
+        toastConfigRequired: "先に Firebase 設定を保存してください",
+        toastExported: "バックアップJSONをダウンロードしました",
+        toastImported: "バックアップから {count} 件のデータを復元しました！",
+        confirmUnadoptTitle: "採用チェックの解除",
+        confirmUnadoptMsg: "このメールの「採用済み」チェックを解除して結果待ちに戻しますか？",
+        confirmDeleteMailTitle: "メール記録の削除",
+        confirmDeleteMailMsg: "このメール記録を削除してもよろしいですか？",
+        confirmDeleteProgTitle: "番組の削除",
+        confirmDeleteProgMsg: "この番組を削除しますか？（紐づくメール記録自体は残ります）",
+        unassignedEpisode: "採用回未設定"
+      },
+      zh: {
+        appTitle: "廣播投稿・採用管理帳",
+        langToggleLabel: "日本語",
+        authBadge: "Gmail 寄件紀錄自動同步 ＋ 採用打勾管理",
+        authSubtitle: "使用 Google 帳號登入後，系統會自動抓取寄給已登錄節目信箱的 Gmail 寄件備份。在廣播聽到被唸到時，一鍵打勾即可記錄採用集數！",
+        googleSignInBtn: "使用 Google 帳號登入 (連結 Gmail)",
+        demoModeBtn: "本地試用模式 (Demo Mode) 立即體驗",
+        fbConfigHeading: "Firebase 連線設定 (已自動載入)",
+        fbConfigToggle: "進階設定 / 編輯",
+        fbConfigHint: "※ 尚未填入 Firebase 設定。請貼上您自己的 Firebase 專案 firebaseConfig。",
+        fbConfigReadyHint: "✅ 已自動載入您的 Firebase 設定 (mail-f9347)，可直接點擊上方按鈕使用 Google 帳號登入。",
+        clearConfigBtn: "還原預設設定",
+        saveConfigBtn: "套用自訂設定",
+        syncGmailBtn: "同步 Gmail",
+        reauthGmailBtn: "重新授權 Gmail",
+        manualAddBtn: "手動新增",
+        tabMails: "投稿一覽",
+        tabArchive: "採用存檔",
+        tabPrograms: "節目管理・統計",
+        demoBannerText: "目前為本地試用模式。點擊「同步 Gmail」可模擬從 Gmail 自動抓入新投稿的效果。",
+        backToLoginBtn: "返回登入畫面",
+        kpiSent: "總寄出數",
+        kpiAdopted: "採用數",
+        kpiRate: "採用率",
+        kpiPrograms: "登錄節目數",
+        searchPlaceholder: "搜尋主旨、內文或採用集數...",
+        filterAll: "全部",
+        filterAdopted: "僅顯示已採用",
+        filterPending: "等待結果",
+        filterUnadopted: "未採用",
+        allProgramsPill: "所有節目",
+        archiveTitle: "依節目・播出集數分類的採用存檔",
+        archiveSubtitle: "清楚回顧哪個節目的哪一集播出時，唸出了哪封投稿信件。",
+        progSectionTitle: "節目管理・統計＆投稿信箱設定",
+        progSectionDesc: "在此登錄各節目的「投稿電子信箱」後，按下「同步 Gmail」就會自動搜尋寄給該信箱的寄件備份並歸類到對應節目。",
+        addProgramBtn: "新增節目",
+        exportBtn: "匯出 JSON 備份",
+        importBtn: "匯入 JSON",
+        adoptionModalTitle: "採用打勾・記錄播出集數",
+        fieldEpisode: "採用集數・播出回數 *",
+        episodePlaceholder: "例: 第42集 / 2026年12月5日播出回",
+        fieldAdoptedDate: "採用日期（播出日）",
+        fieldMemo: "備註・時間軸筆記（選填）",
+        memoPlaceholder: "例: 18:30 左右開場後第一封被唸到！",
+        cancel: "取消",
+        confirmAdoptBtn: "標記為已採用 ✓",
+        manualModalAddTitle: "手動新增投稿（官網表單投稿等）",
+        manualModalEditTitle: "編輯投稿內容",
+        fieldProgramName: "節目名稱 *",
+        fieldSentDateTime: "寄出日期時間 *",
+        fieldRadioName: "廣播暱稱 (Radio Name)",
+        fieldCorners: "投稿單元標籤 (可用逗號分隔・選填)",
+        fieldSubject: "主旨・投稿單元 *",
+        fieldBody: "信件內文 *",
+        manualAdoptedCheckbox: "這封信件已採用",
+        saveBtn: "儲存",
+        progModalAddTitle: "新增節目與投稿信箱",
+        progModalEditTitle: "編輯節目設定",
+        fieldSubmissionEmail: "投稿電子信箱 * (供 Gmail 自動比對・可用逗號分隔多個信箱)",
+        fieldSubmissionEmailHint: "※ 當 Gmail 寄件備份的收件者 (To) 符合此信箱時，會自動歸類到此節目。",
+        fieldAccentColor: "標籤顏色",
+        deleteBtn: "刪除",
+        confirmProceed: "確定執行",
+        adoptedBadge: "已採用 ✓",
+        unadoptedBadge: "等待結果 / 打勾",
+        episodePrefix: "採用集數",
+        adoptedDatePrefix: "採用日",
+        sentAtPrefix: "寄出時間",
+        sourceGmail: "Gmail自動抓取",
+        sourceManual: "手動登錄",
+        copyBtn: "複製內文",
+        editBtn: "編輯",
+        emptyMailsTitle: "尚無符合條件的投稿信件",
+        emptyMailsSub: "請先至「節目管理・統計」登錄投稿信箱並按「同步 Gmail」，或使用「手動新增」記錄。",
+        emptyArchiveTitle: "尚無已採用的投稿記錄",
+        emptyArchiveSub: "在「投稿一覽」勾選已採用的信件並填寫集數後，便會自動依節目與集數整理於此。",
+        emptyProgramsTitle: "尚未登錄任何廣播節目",
+        emptyProgramsSub: "請點擊右上角「新增節目」，建立節目名稱與對應的投稿電子信箱。",
+        statSent: "寄出數",
+        statAdopted: "採用數",
+        statRate: "採用率",
+        toastSaved: "已成功儲存！",
+        toastAdopted: "已標記為採用！恭喜被唸到 🎉",
+        toastUnadopted: "已取消採用標記",
+        toastCopied: "已複製信件內文",
+        toastDeleted: "已刪除",
+        toastNoProgramsForSync: "請先到「節目管理・統計」登錄至少一個投稿電子信箱",
+        toastSyncDone: "同步完成：新抓入 {added} 封信件（略過重複 {skipped} 封）",
+        toastTokenExpired: "Gmail 授權已過期，正在開啟重新授權視窗...",
+        toastConfigRequired: "請先儲存 Firebase 連線設定",
+        toastExported: "已下載 JSON 備份檔案",
+        toastImported: "已從備份還原 {count} 筆資料！",
+        confirmUnadoptTitle: "取消採用標記",
+        confirmUnadoptMsg: "確定要取消這封信的「已採用」打勾並改回等待結果嗎？",
+        confirmDeleteMailTitle: "刪除投稿記錄",
+        confirmDeleteMailMsg: "確定要刪除這筆投稿記錄嗎？",
+        confirmDeleteProgTitle: "刪除節目",
+        confirmDeleteProgMsg: "確定要刪除此節目設定嗎？（已匯入的信件紀錄仍會保留）",
+        unassignedEpisode: "未指定集數"
+      }
+    };
+<!-- ... existing code ... -->
+    const DEMO_SEED = {
+      programs: [
+        {
+          id: "demo-prog-1",
+          name: "星野と月島のミッドナイト・レディオ",
+          email: "midnight@radio-example.jp",
+          defaultRadioName: "台南の夜更かしコーヒー",
+          corners: ["ふつおた", "深夜の悩み相談", "今週の1曲"],
+          color: "indigo"
+        },
+        {
+          id: "demo-prog-2",
+          name: "サンデー・ブランチ・ミュージック",
+          email: "sunday@radio-example.jp, request@radio-example.jp",
+          defaultRadioName: "ベランダの観葉植物",
+          corners: ["サンデー・リクエスト", "朝のコーヒー便り"],
+          color: "emerald"
+        }
+      ],
+<!-- ... existing code ... -->
+      refreshConfigUI() {
+        const cfg = getActiveFirebaseConfig();
+        const dot = document.getElementById("fb-config-status-dot");
+        const hint = document.getElementById("fb-config-hint");
+        if (cfg) {
+          dot.className = "w-2.5 h-2.5 rounded-full bg-emerald-500";
+          hint.textContent = this.t("fbConfigReadyHint");
+        } else {
+          dot.className = "w-2.5 h-2.5 rounded-full bg-amber-500";
+          hint.textContent = this.t("fbConfigHint");
+          document.getElementById("firebase-config-editor").classList.remove("hidden");
+        }
+      }
+
+      toggleConfigEditor() {
+        document.getElementById("firebase-config-editor").classList.toggle("hidden");
+      }
+
+      saveFirebaseConfigFromInput() {
+        const raw = document.getElementById("firebase-config-input").value.trim();
+        if (!raw) return;
+        try {
+          const match = raw.match(/\{[\s\S]*\}/);
+          if (!match) throw new Error("Object not found");
+          const jsonNormalized = match[0]
+            .replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":')
+            .replace(/'/g, '"')
+            .replace(/,\s*}/g, "}");
+          const parsed = JSON.parse(jsonNormalized);
+          if (!parsed.apiKey || !parsed.projectId) {
+            throw new Error("apiKey and projectId are required");
+          }
+          localStorage.setItem(LS_FB_CONFIG_KEY, JSON.stringify(parsed));
+          this.refreshConfigUI();
+          this.initFirebaseServices(parsed);
+          this.showToast(this.t("toastSaved"));
+        } catch (err) {
+          console.error(err);
+          this.showToast("Invalid firebaseConfig format: " + err.message, true);
+        }
+      }
+
+      clearSavedFirebaseConfig() {
+        localStorage.removeItem(LS_FB_CONFIG_KEY);
+        document.getElementById("firebase-config-input").value = "";
+        this.refreshConfigUI();
+        const cfg = getActiveFirebaseConfig();
+        if (cfg) this.initFirebaseServices(cfg);
+        this.showToast(this.t("toastSaved"));
+      }
+<!-- ... existing code ... -->
+        // Real Gmail API Sync (with seamless popup re-auth if accessToken expired)
+        let token = this.getValidGmailToken();
+        if (!token) {
+          this.updateGmailTokenUI();
+          this.showToast(this.t("toastTokenExpired"));
+          try {
+            const provider = new GoogleAuthProvider();
+            provider.addScope("https://www.googleapis.com/auth/gmail.readonly");
+            if (this.user?.email) {
+              provider.setCustomParameters({ login_hint: this.user.email });
+            }
+            const reauthRes = await signInWithPopup(this.auth, provider);
+            const cred = GoogleAuthProvider.credentialFromResult(reauthRes);
+            if (cred && cred.accessToken) {
+              this.storeGmailToken(cred.accessToken);
+              token = cred.accessToken;
+            }
+          } catch (reauthErr) {
+            console.error("Gmail re-auth error:", reauthErr);
+            this.showToast("Gmail re-auth cancelled: " + reauthErr.message, true);
+            return;
+          }
+        }
+        if (!token) return;
+<!-- ... existing code ... -->
+      openProgramModal(progId = null) {
+        if (progId) {
+          const prog = this.programs.find(p => p.id === progId);
+          if (!prog) return;
+          document.getElementById("program-modal-title").textContent = this.t("progModalEditTitle");
+          document.getElementById("prog-id").value = prog.id;
+          document.getElementById("prog-name").value = prog.name;
+          document.getElementById("prog-email").value = prog.email || "";
+          document.getElementById("prog-rn").value = prog.defaultRadioName || "";
+          document.getElementById("prog-corners").value = Array.isArray(prog.corners) ? prog.corners.join(", ") : "";
+          this.selectedProgColor = prog.color || "indigo";
+          document.getElementById("prog-delete-btn").classList.remove("hidden");
+        } else {
+          document.getElementById("program-modal-title").textContent = this.t("progModalAddTitle");
+          document.getElementById("prog-id").value = "";
+          document.getElementById("prog-name").value = "";
+          document.getElementById("prog-email").value = "";
+          document.getElementById("prog-rn").value = "";
+          document.getElementById("prog-corners").value = "";
+          this.selectedProgColor = "indigo";
+          document.getElementById("prog-delete-btn").classList.add("hidden");
+        }
+        this.renderColorPicker();
+        document.getElementById("program-modal").classList.remove("hidden");
+      }
+<!-- ... existing code ... -->
+      async saveProgram(event) {
+        event.preventDefault();
+        const id = document.getElementById("prog-id").value;
+        const name = document.getElementById("prog-name").value.trim();
+        const email = document.getElementById("prog-email").value.trim();
+        const defaultRadioName = document.getElementById("prog-rn").value.trim();
+        const cornersRaw = document.getElementById("prog-corners").value;
+        const corners = cornersRaw
+          .split(/[,、]/)
+          .map(s => s.trim())
+          .filter(Boolean);
+
+        const docId = id || `prog_${Date.now()}`;
+        const payload = {
+          name,
+          email,
+          defaultRadioName,
+          corners,
+          color: this.selectedProgColor
+        };
+<!-- ... existing code ... -->
+      setStatusFilter(status) {
+        this.selectedStatusFilter = status;
+        document.querySelectorAll(".mail-status-pill").forEach(btn => {
+          if (btn.getAttribute("data-status") === status) {
+            btn.className = "mail-status-pill px-3 py-2 rounded-xl text-xs font-extrabold bg-slate-900 text-white transition whitespace-nowrap";
+          } else {
+            btn.className = "mail-status-pill px-3 py-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-600 hover:bg-slate-200 transition whitespace-nowrap";
+          }
+        });
+        this.renderAll();
+      }
+<!-- ... existing code ... -->
+        const searchQ = (document.getElementById("filter-search").value || "").trim().toLowerCase();
+        const filtered = this.mails
+          .filter(mail => {
+            if (this.selectedProgramFilter !== "all" && mail.programId !== this.selectedProgramFilter) return false;
+            if (this.selectedStatusFilter === "adopted" && !mail.adopted) return false;
+            if ((this.selectedStatusFilter === "unadopted" || this.selectedStatusFilter === "pending") && mail.adopted) return false;
+            if (searchQ) {
+              const prog = this.programs.find(p => p.id === mail.programId);
+              const text = [mail.subject, mail.body, mail.episode, mail.radioName, prog?.name]
+                .join(" ")
+                .toLowerCase();
+              if (!text.includes(searchQ)) return false;
+            }
+            return true;
+          })
+          .sort((a, b) => (b.sentAt || "").localeCompare(a.sentAt || ""));
+<!-- ... existing code ... -->
+          const pMails = this.mails.filter(m => m.programId === prog.id);
+          const sentCount = pMails.length;
+          const adoptedCount = pMails.filter(m => m.adopted).length;
+          const rate = sentCount > 0 ? ((adoptedCount / sentCount) * 100).toFixed(1) : "0.0";
+          const cornersHtml = Array.isArray(prog.corners) && prog.corners.length > 0
+            ? `<div class="mt-2 flex flex-wrap gap-1.5">${prog.corners.map(c => `<span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[11px] font-bold">#${this.escapeHTML(c)}</span>`).join("")}</div>`
+            : "";
+
+          return `
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-2xs space-y-4">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2">
+                    <span class="w-3 h-3 rounded-full ${color.dot} shrink-0"></span>
+                    <h3 class="text-base font-extrabold text-slate-900 truncate">${this.escapeHTML(prog.name)}</h3>
+                  </div>
+                  <div class="mt-1.5 text-xs font-mono text-indigo-700 bg-indigo-50/70 px-2.5 py-1 rounded-lg inline-block break-all">
+                    ✉️ ${this.escapeHTML(prog.email || "-")}
+                  </div>
+                  ${prog.defaultRadioName ? `<div class="mt-1 text-xs text-slate-500">🎙️ RN: <strong class="text-slate-700">${this.escapeHTML(prog.defaultRadioName)}</strong></div>` : ""}
+                  ${cornersHtml}
+                </div>
+
+                <button onclick="window.app.openProgramModal('${prog.id}')" class="px-3 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-bold text-slate-600 shrink-0">
+                  ${this.escapeHTML(this.t("editBtn"))}
+                </button>
+              </div>
+<!-- ... existing code ... -->
+      // -----------------------------------------------------------------------
+      // JSON Backup Export & Import
+      // -----------------------------------------------------------------------
+      exportBackupJson() {
+        const data = {
+          exportedAt: new Date().toISOString(),
+          programs: this.programs,
+          mails: this.mails
+        };
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `radio-mail-backup-${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        this.showToast(this.t("toastExported"));
+      }
+
+      async importBackupJson(event) {
+        const file = event.target.files?.[0];
+        if (!file) return;
+        try {
+          const text = await file.text();
+          const parsed = JSON.parse(text);
+          const importedPrograms = Array.isArray(parsed.programs) ? parsed.programs : [];
+          const importedMails = Array.isArray(parsed.mails) ? parsed.mails : [];
+
+          if (this.mode === "demo") {
+            const pMap = new Map(this.programs.map(p => [p.id, p]));
+            importedPrograms.forEach(p => pMap.set(p.id, p));
+            this.programs = Array.from(pMap.values());
+
+            const mMap = new Map(this.mails.map(m => [m.id, m]));
+            importedMails.forEach(m => mMap.set(m.id, m));
+            this.mails = Array.from(mMap.values());
+            this.renderAll();
+          } else if (this.db && this.user) {
+            for (const p of importedPrograms) {
+              if (!p.id) continue;
+              const { id, ...rest } = p;
+              await setDoc(doc(this.db, "users", this.user.uid, "programs", id), rest, { merge: true });
+            }
+            for (const m of importedMails) {
+              if (!m.id) continue;
+              const { id, ...rest } = m;
+              await setDoc(doc(this.db, "users", this.user.uid, "mails", id), rest, { merge: true });
+            }
+          }
+          const total = importedPrograms.length + importedMails.length;
+          this.showToast(this.t("toastImported").replace("{count}", String(total)));
+        } catch (err) {
+          console.error("Import JSON error:", err);
+          this.showToast("Invalid backup JSON: " + err.message, true);
+        } finally {
+          event.target.value = "";
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // Utility Helpers
+      // -----------------------------------------------------------------------
+<!-- ... existing code ... -->
